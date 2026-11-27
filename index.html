@@ -1,0 +1,2781 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Event Junction — Never Miss What's Happening.</title>
+  <meta name="description" content="Discover marathons, runs, cycling rides, treks, sports, esports, live music, workshops, and weekend events across Pune, Mumbai, and Satara." />
+  <meta property="og:title" content="Event Junction — Never Miss What's Happening." />
+  <meta property="og:description" content="Explore live local events on an interactive map across Pune, Mumbai & Satara." />
+  <meta property="og:type" content="website" />
+  <link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230E121E'/%3E%3Cpath d='M16 25C16 17.5 22.5 12 31 12' stroke='%23FFFFFF' stroke-width='3.5' stroke-linecap='round' fill='none'/%3E%3Cpath d='M22 26C22 21 26 17.5 31 17.5' stroke='%23FFFFFF' stroke-width='3.5' stroke-linecap='round' fill='none'/%3E%3Cpath d='M32 19C25.9 19 21 23.9 21 30C21 37.8 32 50 32 50C32 50 43 37.8 43 30C43 23.9 38.1 19 32 19Z' fill='%23FF5A4E'/%3E%3Ccircle cx='32' cy='30' r='4.5' fill='%230E121E'/%3E%3C/svg%3E" />
+
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+
+  <style>
+    :root {
+      /* Default Dark Theme (Pulse & Pin Obsidian + Electric Coral) */
+      --primary: #FF5A4E;
+      --primary-hover: #FF4336;
+      --primary-light: rgba(255, 90, 78, 0.14);
+      --primary-glow: rgba(255, 90, 78, 0.35);
+      --featured-gold: #F59E0B;
+      --brand-dark: #0E121E;
+      --brand-dark-elevated: #151B2B;
+      --brand-surface-hover: #1C2438;
+      --bg-main: #0E121E;
+      --bg-card: #151B2B;
+      --bg-footer-bar: rgba(14, 18, 30, 0.55);
+      --map-bg: #0B0F19;
+      --text-main: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --border: #232D42;
+      --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.45);
+      --shadow-lg: 0 18px 40px rgba(0, 0, 0, 0.65);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --header-height: 66px;
+    }
+
+    /* Daylight Theme Variables */
+    [data-theme="light"] {
+      --primary: #F04438;
+      --primary-hover: #D92D20;
+      --primary-light: rgba(240, 68, 56, 0.1);
+      --primary-glow: rgba(240, 68, 56, 0.25);
+      --brand-dark: #FFFFFF;
+      --brand-dark-elevated: #F8FAFC;
+      --brand-surface-hover: #F1F5F9;
+      --bg-main: #F1F5F9;
+      --bg-card: #FFFFFF;
+      --bg-footer-bar: #F8FAFC;
+      --map-bg: #E2E8F0;
+      --text-main: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --border: #CBD5E1;
+      --shadow-sm: 0 1px 4px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 6px 16px rgba(15, 23, 42, 0.1);
+      --shadow-lg: 0 16px 36px rgba(15, 23, 42, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    /* ================= HEADER ================= */
+    .app-header {
+      height: var(--header-height);
+      background: var(--brand-dark);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      position: relative;
+      z-index: 1000;
+      box-shadow: var(--shadow-sm);
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      color: var(--text-main);
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      background: #0E121E;
+      border: 1px solid rgba(255, 90, 78, 0.45);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 14px rgba(255, 90, 78, 0.22);
+      flex-shrink: 0;
+    }
+
+    .brand-text {
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .brand-text h1 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-text span {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+      display: block;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .city-selector-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--brand-dark-elevated);
+      border: 1px solid rgba(255, 90, 78, 0.45);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-main);
+      flex-shrink: 0;
+    }
+
+    .city-selector-wrap svg {
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .city-selector-wrap select {
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      outline: none;
+    }
+
+    .city-selector-wrap select option {
+      background: var(--bg-card);
+      color: var(--text-main);
+    }
+
+    .theme-toggle-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--brand-dark-elevated);
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .theme-toggle-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--brand-surface-hover);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+      box-shadow: 0 4px 16px var(--primary-glow);
+      white-space: nowrap;
+      flex-shrink: 0;
+      text-decoration: none;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--brand-dark-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+
+    .btn-secondary:hover {
+      background: var(--brand-surface-hover);
+      border-color: rgba(255, 90, 78, 0.45);
+    }
+
+    /* ================= MAIN SPLIT LAYOUT ================= */
+    .main-container {
+      display: flex;
+      height: calc(100vh - var(--header-height));
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .left-panel {
+      width: 480px;
+      max-width: 100%;
+      height: 100%;
+      background: var(--bg-main);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 500;
+      flex-shrink: 0;
+    }
+
+    .controls-section {
+      padding: 13px 16px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--brand-dark);
+      flex-shrink: 0;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 9px 36px 9px 36px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.87rem;
+      background: var(--bg-main);
+      color: var(--text-main);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .search-box input::placeholder {
+      color: var(--text-muted);
+    }
+
+    .search-box input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .clear-search {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1rem;
+      display: none;
+      padding: 2px 4px;
+    }
+
+    .clear-search.visible {
+      display: block;
+    }
+
+    /* Date & Saved Tabs */
+    .date-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .date-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .date-tab {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-main);
+      color: var(--text-secondary);
+      font-size: 0.77rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .date-tab:hover {
+      background: var(--brand-surface-hover);
+      color: var(--text-main);
+    }
+
+    .date-tab.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+      box-shadow: 0 2px 10px var(--primary-glow);
+    }
+
+    .filter-group-label {
+      display: block;
+      font-size: 0.67rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin: 2px 0 6px;
+    }
+
+    /* Tier 1: Parent Category Pills */
+    .parent-category-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .cat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-main);
+      color: var(--text-secondary);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      user-select: none;
+    }
+
+    .cat-pill:hover {
+      background: var(--brand-surface-hover);
+      border-color: var(--pill-color, var(--primary));
+      color: var(--text-main);
+    }
+
+    .cat-pill.active {
+      background: var(--pill-color, var(--primary));
+      color: #FFFFFF;
+      border-color: var(--pill-color, var(--primary));
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .cat-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--pill-color, var(--text-muted));
+      flex-shrink: 0;
+    }
+
+    .cat-pill.active .cat-dot {
+      background: #FFFFFF;
+    }
+
+    .cat-chevron {
+      font-size: 0.65rem;
+      opacity: 0.85;
+      margin-left: 1px;
+    }
+
+    /* Tier 2: Dynamic Subcategory Drawer Strip */
+    .subcategory-bar {
+      display: none;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      animation: subSlideIn 0.16s ease-out;
+    }
+
+    .subcategory-bar.open {
+      display: flex;
+    }
+
+    @keyframes subSlideIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .sub-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s;
+    }
+
+    .sub-pill:hover {
+      border-color: var(--sub-color, var(--primary));
+      color: var(--text-main);
+    }
+
+    .sub-pill.active {
+      background: var(--sub-color, var(--primary));
+      color: #FFFFFF;
+      border-color: var(--sub-color, var(--primary));
+    }
+
+    /* Results Status Bar */
+    .results-bar {
+      padding: 8px 16px;
+      background: var(--bg-main);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .results-bar strong {
+      color: var(--text-main);
+    }
+
+    .reset-filters-link {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: none;
+    }
+
+    .reset-filters-link.visible {
+      display: inline;
+    }
+
+    /* Event Cards List */
+    .events-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px 85px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: var(--bg-main);
+    }
+
+    .event-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+      cursor: pointer;
+      position: relative;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .event-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: rgba(255, 90, 78, 0.45);
+    }
+
+    .event-card.featured-card {
+      border-color: rgba(245, 158, 11, 0.65);
+      box-shadow: 0 4px 18px rgba(245, 158, 11, 0.14);
+    }
+
+    .event-card.highlighted {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px var(--primary-light), 0 8px 24px rgba(255, 90, 78, 0.22);
+    }
+
+    .card-top {
+      display: flex;
+      gap: 12px;
+      padding: 13px;
+    }
+
+    .card-thumb {
+      width: 88px;
+      height: 88px;
+      border-radius: var(--radius-sm);
+      object-fit: cover;
+      flex-shrink: 0;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+    }
+
+    .card-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-badges {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 5px;
+    }
+
+    .badge-group-left {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .badge-cat {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 3px 8px;
+      border-radius: 6px;
+      color: #FFFFFF;
+    }
+
+    .badge-subcat {
+      font-size: 0.65rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--bg-main);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .badge-featured {
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(245, 158, 11, 0.16);
+      color: #D97706;
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+
+    [data-theme="dark"] .badge-featured {
+      color: #FBBF24;
+    }
+
+    .badge-price {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-main);
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .badge-price.free {
+      color: #10B981;
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .card-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-main);
+      line-height: 1.3;
+      margin-bottom: 5px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-meta {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .card-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-footer {
+      padding: 9px 13px;
+      background: var(--bg-footer-bar);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-organizer {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 48%;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-bookmark {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-bookmark:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-bookmark.saved {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-card-action {
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      transition: all 0.15s;
+    }
+
+    .btn-card-action:hover {
+      background: var(--brand-surface-hover);
+      border-color: var(--primary);
+    }
+
+    .btn-card-register {
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      background: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 2px 10px var(--primary-glow);
+      transition: all 0.15s;
+    }
+
+    .btn-card-register:hover {
+      background: var(--primary-hover);
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 36px 22px;
+      background: var(--bg-card);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-lg);
+      margin-top: 8px;
+    }
+
+    .empty-state-icon {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 12px;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid rgba(255, 90, 78, 0.35);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-state h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .empty-state p {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .empty-state-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    /* Right Panel: Interactive Map */
+    .right-panel {
+      flex: 1;
+      height: 100%;
+      min-height: 360px;
+      position: relative;
+      background: var(--map-bg);
+    }
+
+    #map {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      background: var(--map-bg);
+    }
+
+    /* Dark Mode vs Light Mode Map Tile Filter */
+    [data-theme="dark"] #map .leaflet-tile-pane {
+      filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%) saturate(85%);
+    }
+
+    [data-theme="light"] #map .leaflet-tile-pane {
+      filter: none;
+    }
+
+    #map .leaflet-control-zoom a {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border-color: var(--border);
+    }
+
+    #map .leaflet-control-zoom a:hover {
+      background: var(--brand-surface-hover);
+      color: var(--primary);
+    }
+
+    #map .leaflet-control-attribution {
+      background: var(--bg-card);
+      color: var(--text-muted);
+    }
+
+    #map .leaflet-control-attribution a {
+      color: var(--text-secondary);
+    }
+
+    .map-overlay-controls {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 600;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .map-btn {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 9px 13px;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow-md);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+
+    .map-btn:hover {
+      background: var(--brand-surface-hover);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Custom Leaflet Pin */
+    .custom-pin {
+      width: 30px;
+      height: 30px;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2.5px solid #FFFFFF;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+
+    .custom-pin.featured-pin {
+      border: 3px solid #FBBF24;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.75);
+    }
+
+    .custom-pin-inner {
+      width: 10px;
+      height: 10px;
+      background: #FFFFFF;
+      border-radius: 50%;
+      transform: rotate(45deg);
+    }
+
+    /* Leaflet Popup Styling */
+    .leaflet-popup-content-wrapper {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 0;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .leaflet-popup-tip {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+
+    .leaflet-popup-content {
+      margin: 0;
+      width: 260px !important;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .popup-card {
+      padding: 13px;
+    }
+
+    .popup-cat {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #FFFFFF;
+      padding: 2px 7px;
+      border-radius: 4px;
+      margin-bottom: 5px;
+    }
+
+    .popup-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 4px;
+      line-height: 1.3;
+    }
+
+    .popup-meta {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+
+    .popup-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .popup-actions button {
+      flex: 1;
+      padding: 6px 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    /* Mobile View Switcher */
+    .mobile-view-toggle {
+      display: none;
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 950;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 999px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .mobile-toggle-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mobile-toggle-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 2px 12px var(--primary-glow);
+    }
+
+    /* ================= MODALS ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 15, 0.72);
+      backdrop-filter: blur(6px);
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow-lg);
+      animation: modalIn 0.18s ease-out;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      background: var(--bg-card);
+      z-index: 10;
+    }
+
+    .modal-header h2 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .modal-close {
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .modal-close:hover {
+      background: var(--brand-surface-hover);
+      color: var(--text-main);
+      border-color: var(--primary);
+    }
+
+    .modal-body {
+      padding: 20px;
+    }
+
+    .detail-banner {
+      width: 100%;
+      height: 210px;
+      object-fit: cover;
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+      background: var(--bg-main);
+      border: 1px solid var(--border);
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      background: var(--bg-main);
+      padding: 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      margin: 14px 0;
+      font-size: 0.84rem;
+    }
+
+    .detail-item span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .detail-item strong {
+      color: var(--text-main);
+    }
+
+    .detail-desc {
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+
+    .detail-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group.full {
+      grid-column: 1 / -1;
+    }
+
+    .form-group label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.88rem;
+      color: var(--text-main);
+      background: var(--bg-main);
+    }
+
+    .form-group input::placeholder,
+    .form-group textarea::placeholder {
+      color: var(--text-muted);
+    }
+
+    .form-group select option {
+      background: var(--bg-card);
+      color: var(--text-main);
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-light);
+    }
+
+    .summary-banner {
+      background: var(--primary-light);
+      border: 1px solid rgba(255, 90, 78, 0.35);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-size: 0.84rem;
+    }
+
+    .summary-banner strong {
+      color: var(--primary);
+      display: block;
+      font-size: 0.95rem;
+      margin-bottom: 2px;
+    }
+
+    .upi-payment-box {
+      background: var(--bg-main);
+      border: 1px solid rgba(255, 90, 78, 0.45);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .upi-qr-img {
+      width: 156px;
+      height: 156px;
+      background: #FFFFFF;
+      padding: 8px;
+      border-radius: 10px;
+    }
+
+    .confirmation-box {
+      text-align: center;
+      padding: 16px 8px;
+    }
+
+    .check-circle {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: rgba(16, 185, 129, 0.16);
+      color: #10B981;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+    }
+
+    .booking-ref-badge {
+      display: inline-block;
+      background: var(--bg-main);
+      border: 1px dashed var(--primary);
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin: 10px 0 14px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid rgba(255, 90, 78, 0.45);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 3000;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ================= RESPONSIVE MOBILE STYLES ================= */
+    @media (max-width: 860px) {
+      .app-header {
+        padding: 0 10px;
+        gap: 6px;
+      }
+
+      .brand {
+        gap: 7px;
+        min-width: 0;
+        flex: 1 1 auto;
+      }
+
+      .brand-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+      }
+
+      .brand-icon svg {
+        width: 20px;
+        height: 20px;
+      }
+
+      .brand-text h1 {
+        font-size: 0.92rem;
+      }
+
+      .brand-text span {
+        display: none;
+      }
+
+      .header-actions {
+        gap: 5px;
+        flex-shrink: 0;
+      }
+
+      .city-selector-wrap {
+        padding: 5px 8px;
+        gap: 4px;
+        font-size: 0.78rem;
+      }
+
+      .city-selector-wrap svg {
+        display: none;
+      }
+
+      .city-selector-wrap select {
+        font-size: 0.78rem;
+      }
+
+      .theme-toggle-btn {
+        width: 32px;
+        height: 32px;
+      }
+
+      .btn-primary {
+        padding: 6px 10px;
+        font-size: 0.76rem;
+        border-radius: 8px;
+      }
+
+      .left-panel {
+        width: 100%;
+        border-right: none;
+      }
+
+      .right-panel {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 600;
+        visibility: hidden;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.18s ease;
+      }
+
+      .right-panel.mobile-active {
+        visibility: visible;
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .mobile-view-toggle {
+        display: flex;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .detail-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ================= TOP HEADER ================= -->
+  <header class="app-header">
+    <a href="#" class="brand" id="brandLink" aria-label="Event Junction Home">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M5 13C5 7.5 9.5 3.5 15.5 3.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M9 13.5C9 10 11.8 7.5 15.5 7.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M17.5 9C13.3579 9 10 12.3579 10 16.5C10 21.8 17.5 29 17.5 29C17.5 29 25 21.8 25 16.5C25 12.3579 21.6421 9 17.5 9Z" fill="#FF5A4E"/>
+          <circle cx="17.5" cy="16.5" r="3" fill="#0E121E"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1 id="brandNameDisplay">Event Junction</h1>
+        <span id="brandTaglineDisplay">Never Miss What's Happening.</span>
+      </div>
+    </a>
+
+    <div class="header-actions">
+      <div class="city-selector-wrap" title="Select City">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+          <circle cx="12" cy="10" r="3"></circle>
+        </svg>
+        <select id="cityFilter" aria-label="Select City">
+          <option value="Pune">Pune</option>
+          <option value="Mumbai">Mumbai</option>
+          <option value="Satara">Satara</option>
+          <option value="All">All Cities</option>
+        </select>
+      </div>
+
+      <!-- Dark / Light Mode Toggle -->
+      <button type="button" class="theme-toggle-btn" id="themeToggleBtn" title="Switch Light / Dark Mode" aria-label="Toggle color theme">
+        <svg id="themeIconSun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <circle cx="12" cy="12" r="5"></circle>
+          <line x1="12" y1="1" x2="12" y2="3"></line>
+          <line x1="12" y1="21" x2="12" y2="23"></line>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+          <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+          <line x1="1" y1="12" x2="3" y2="12"></line>
+          <line x1="21" y1="12" x2="23" y2="12"></line>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+          <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+        </svg>
+        <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="display:none;">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+      </button>
+
+      <button type="button" class="btn-primary" id="openOrganizerBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span>+ List Your Event</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= MAIN SPLIT VIEW ================= -->
+  <main class="main-container">
+    <section class="left-panel" id="leftPanel">
+      <div class="controls-section">
+        <div class="search-row">
+          <div class="search-box">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="searchInput" placeholder="Search marathons, sports, esports, workshops..." aria-label="Search events" />
+            <button type="button" class="clear-search" id="clearSearchBtn" aria-label="Clear search">&times;</button>
+          </div>
+        </div>
+
+        <!-- Date & Saved Filters -->
+        <div class="date-tabs" id="dateTabs" role="tablist" aria-label="Filter by date">
+          <button type="button" class="date-tab active" data-date="upcoming">All Upcoming</button>
+          <button type="button" class="date-tab" data-date="today">Today</button>
+          <button type="button" class="date-tab" data-date="tomorrow">Tomorrow</button>
+          <button type="button" class="date-tab" data-date="weekend">This Weekend</button>
+          <button type="button" class="date-tab" data-date="saved">Saved (<span id="savedCountBadge">0</span>)</button>
+          <button type="button" class="date-tab" data-date="past">Past Events</button>
+        </div>
+
+        <!-- Two-Tier Parent Category + Dynamic Subcategory Strip -->
+        <span class="filter-group-label" id="categoryGroupLabel">Category</span>
+        <div class="parent-category-pills" id="parentCategoryPills" role="group" aria-labelledby="categoryGroupLabel"></div>
+        <div class="subcategory-bar" id="subcategoryBar" role="group" aria-label="Subcategory filter"></div>
+      </div>
+
+      <div class="results-bar">
+        <span id="resultsCountText">Showing <strong>0</strong> events</span>
+        <button type="button" class="reset-filters-link" id="resetFiltersBtn">Reset Filters</button>
+      </div>
+
+      <div class="events-list" id="eventsList"></div>
+    </section>
+
+    <section class="right-panel" id="rightPanel">
+      <div id="map"></div>
+      <div class="map-overlay-controls">
+        <button type="button" class="map-btn" id="nearMeBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+          </svg>
+          Near Me
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile List / Map Toggle -->
+  <div class="mobile-view-toggle" id="mobileViewToggle">
+    <button type="button" class="mobile-toggle-btn active" id="mobileListBtn">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <line x1="8" y1="6" x2="21" y2="6"></line>
+        <line x1="8" y1="12" x2="21" y2="12"></line>
+        <line x1="8" y1="18" x2="21" y2="18"></line>
+        <line x1="3" y1="6" x2="3.01" y2="6"></line>
+        <line x1="3" y1="12" x2="3.01" y2="12"></line>
+        <line x1="3" y1="18" x2="3.01" y2="18"></line>
+      </svg>
+      List View
+    </button>
+    <button type="button" class="mobile-toggle-btn" id="mobileMapBtn">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon>
+        <line x1="8" y1="2" x2="8" y2="18"></line>
+        <line x1="16" y1="6" x2="16" y2="22"></line>
+      </svg>
+      Map View
+    </button>
+  </div>
+
+  <!-- ================= MODAL 1: EVENT DETAILS ================= -->
+  <div class="modal-backdrop" id="eventDetailModal" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="detailModalTitle">Event Details</h2>
+        <button type="button" class="modal-close" data-close-modal="eventDetailModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body" id="detailModalBody"></div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL 2: ATTENDEE REGISTRATION ================= -->
+  <div class="modal-backdrop" id="attendeeModal" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2>Book / Register for Event</h2>
+        <button type="button" class="modal-close" data-close-modal="attendeeModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body" id="attendeeModalBody"></div>
+    </div>
+  </div>
+
+  <!-- ================= MODAL 3: ORGANIZER EVENT SUBMISSION ================= -->
+  <div class="modal-backdrop" id="organizerModal" role="dialog" aria-modal="true">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2>List Your Event on Event Junction</h2>
+        <button type="button" class="modal-close" data-close-modal="organizerModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body" id="organizerModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Leaflet JS & PapaParse -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://unpkg.com/papaparse@5.4.1/papaparse.min.js" crossorigin=""></script>
+
+  <script>
+    /* ==========================================================================
+       CONFIGURATION — PASTE YOUR GOOGLE SHEET CSV & APPS SCRIPT URLs HERE
+       ========================================================================== */
+    const CONFIG = {
+      APP_NAME: "Event Junction",
+      TAGLINE: "Never Miss What's Happening.",
+      DEFAULT_CITY: "Pune",
+
+      // 1. Your published 'Live_Events' Google Sheet CSV URL
+      GOOGLE_SHEET_CSV_URL: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTZxtk01wOYY0UoKnVxiUpQXdLsJfmZwqGYZk_t1ZliXFAaYhvfErrznOFwwGN2AlaFUUTSa4Emk8eY/pub?gid=0&single=true&output=csv",
+
+      // 2. Your deployed Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec)
+      GOOGLE_APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbxiP8-SyCRgInJdIyU0f6-beyZ8cvgDBvoClVV2CizmVZfshDvVi2VTyd7I7iLueZJ_UQ/exec",
+
+      // 3. Anti-spam token (must match EXPECTED_API_TOKEN in your Google Apps Script)
+      API_TOKEN: "EJ_2026_SECURE",
+
+      // 4. Optional UPI ID for paid event tickets (leave blank if tickets are collected at venue)
+      MERCHANT_UPI_ID: "",
+      MERCHANT_NAME: "Event Junction",
+
+      // 5. Optional organizer WhatsApp number (e.g., "919876543210")
+      ORGANIZER_WHATSAPP_NUMBER: "",
+
+      CITIES: {
+        Pune: { lat: 18.5204, lng: 73.8567, zoom: 12 },
+        Mumbai: { lat: 19.0760, lng: 72.8777, zoom: 11 },
+        Satara: { lat: 17.6805, lng: 74.0183, zoom: 12 },
+        All: { lat: 18.4500, lng: 73.6000, zoom: 8 }
+      }
+    };
+
+    /* ==========================================================================
+       HIERARCHICAL CATEGORY TAXONOMY (PARENT -> SUBCATEGORIES)
+       ========================================================================== */
+    const CATEGORY_TREE = [
+      {
+        id: "All",
+        label: "All Events",
+        color: "#FF5A4E",
+        subcategories: []
+      },
+      {
+        id: "Fitness",
+        label: "Fitness",
+        color: "#F97316",
+        subcategories: ["Marathon", "Running", "Cycling", "Fitness", "Yoga"]
+      },
+      {
+        id: "Outdoors & Treks",
+        label: "Outdoors & Treks",
+        color: "#10B981",
+        subcategories: ["Trekking", "Camping", "Nature Trails", "Heritage Walks"]
+      },
+      {
+        id: "Sports",
+        label: "Sports",
+        color: "#0EA5E9",
+        subcategories: ["Cricket", "Football", "Badminton", "Pickleball", "All Outdoor Sports"]
+      },
+      {
+        id: "eSport",
+        label: "eSport",
+        color: "#8B5CF6",
+        subcategories: ["BGMI", "Valorant", "FIFA / EA FC", "Console & PC LAN"]
+      },
+      {
+        id: "Workshops",
+        label: "Workshops",
+        color: "#3B82F6",
+        subcategories: ["Art & Craft", "Tech & Coding", "Photography", "Cooking & Baking"]
+      },
+      {
+        id: "Cultural Event",
+        label: "Cultural Event",
+        color: "#EC4899",
+        subcategories: ["Music & Nightlife", "Comedy & Open Mic", "Cultural Festivals", "Food & Markets"]
+      }
+    ];
+
+    const PARENT_COLORS = CATEGORY_TREE.reduce((acc, item) => {
+      acc[item.id] = item.color;
+      return acc;
+    }, {});
+
+    /* ==========================================================================
+       APPLICATION STATE
+       ========================================================================== */
+    let allEvents = [];
+    let filteredEvents = [];
+    let selectedCity = CONFIG.DEFAULT_CITY;
+    let selectedDateFilter = "upcoming";
+    let selectedParentCategory = "All";
+    let selectedSubcategory = "All";
+    let searchQuery = "";
+    let activeEventId = null;
+    let savedEventIds = JSON.parse(localStorage.getItem("ej_saved_events") || "[]");
+
+    let map = null;
+    let markersLayer = null;
+    let userLocationMarker = null;
+    const markersById = {};
+
+    /* ==========================================================================
+       INITIALIZATION & THEME HANDLER
+       ========================================================================== */
+    window.addEventListener("load", () => {
+      initTheme();
+      applyConfigToUI();
+      updateSavedBadge();
+      buildCategoryFilterBar();
+      initMap();
+      bindEvents();
+      loadEventsFromGoogleSheet();
+    });
+
+    function initTheme() {
+      const savedTheme = localStorage.getItem("ej_theme") || "dark";
+      applyTheme(savedTheme);
+    }
+
+    function applyTheme(theme) {
+      const normalized = theme === "light" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", normalized);
+      localStorage.setItem("ej_theme", normalized);
+
+      const sunIcon = document.getElementById("themeIconSun");
+      const moonIcon = document.getElementById("themeIconMoon");
+      if (sunIcon && moonIcon) {
+        // Show Sun in dark mode (to switch to light), Moon in light mode (to switch to dark)
+        sunIcon.style.display = normalized === "dark" ? "block" : "none";
+        moonIcon.style.display = normalized === "light" ? "block" : "none";
+      }
+    }
+
+    function applyConfigToUI() {
+      document.title = `${CONFIG.APP_NAME} — ${CONFIG.TAGLINE}`;
+      document.getElementById("brandNameDisplay").textContent = CONFIG.APP_NAME;
+      document.getElementById("brandTaglineDisplay").textContent = CONFIG.TAGLINE;
+      document.getElementById("cityFilter").value = CONFIG.DEFAULT_CITY;
+    }
+
+    /* ==========================================================================
+       TWO-TIER PARENT + SUBCATEGORY FILTER BAR
+       ========================================================================== */
+    function buildCategoryFilterBar() {
+      const parentContainer = document.getElementById("parentCategoryPills");
+      parentContainer.innerHTML = "";
+
+      CATEGORY_TREE.forEach((cat) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `cat-pill ${cat.id === selectedParentCategory ? "active" : ""}`;
+        btn.dataset.parent = cat.id;
+        btn.style.setProperty("--pill-color", cat.color);
+
+        const chevronHtml = cat.subcategories.length > 0 ? `<span class="cat-chevron">▾</span>` : "";
+        btn.innerHTML = `<span class="cat-dot"></span><span>${cat.label}</span>${chevronHtml}`;
+
+        btn.addEventListener("click", () => {
+          selectedParentCategory = cat.id;
+          selectedSubcategory = "All";
+
+          document.querySelectorAll(".cat-pill").forEach((el) => el.classList.remove("active"));
+          btn.classList.add("active");
+
+          renderSubcategoryStrip(cat);
+          applyFilters();
+        });
+
+        parentContainer.appendChild(btn);
+      });
+
+      const activeCatObj = CATEGORY_TREE.find((c) => c.id === selectedParentCategory);
+      renderSubcategoryStrip(activeCatObj);
+    }
+
+    function renderSubcategoryStrip(catObj) {
+      const subBar = document.getElementById("subcategoryBar");
+      if (!catObj || !catObj.subcategories || catObj.subcategories.length === 0) {
+        subBar.classList.remove("open");
+        subBar.innerHTML = "";
+        return;
+      }
+
+      subBar.style.setProperty("--sub-color", catObj.color);
+      const items = ["All", ...catObj.subcategories];
+
+      subBar.innerHTML = items
+        .map((sub) => {
+          const label = sub === "All" ? `All ${catObj.label}` : sub;
+          const isActive = selectedSubcategory === sub;
+          return `<button type="button" class="sub-pill ${isActive ? "active" : ""}" data-sub="${escapeHtml(sub)}">${escapeHtml(label)}</button>`;
+        })
+        .join("");
+
+      subBar.querySelectorAll(".sub-pill").forEach((subBtn) => {
+        subBtn.addEventListener("click", () => {
+          selectedSubcategory = subBtn.dataset.sub;
+          subBar.querySelectorAll(".sub-pill").forEach((b) => b.classList.remove("active"));
+          subBtn.classList.add("active");
+          applyFilters();
+        });
+      });
+
+      subBar.classList.add("open");
+    }
+
+    function initMap() {
+      const center = CONFIG.CITIES[selectedCity] || CONFIG.CITIES.Pune;
+      const mapEl = document.getElementById("map");
+      if (!mapEl) return;
+
+      map = L.map("map", {
+        zoomControl: true,
+        attributionControl: true
+      }).setView([center.lat, center.lng], center.zoom);
+
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: 19
+      }).addTo(map);
+
+      markersLayer = L.layerGroup().addTo(map);
+
+      const refreshMapSize = () => {
+        if (map) map.invalidateSize(true);
+      };
+      setTimeout(refreshMapSize, 100);
+      setTimeout(refreshMapSize, 400);
+
+      if (typeof ResizeObserver !== "undefined") {
+        new ResizeObserver(() => refreshMapSize()).observe(mapEl);
+      }
+      window.addEventListener("resize", refreshMapSize);
+    }
+
+    /* ==========================================================================
+       GOOGLE SHEETS CSV LOADER & SMART CATEGORY NORMALIZER
+       ========================================================================== */
+    function loadEventsFromGoogleSheet() {
+      if (!CONFIG.GOOGLE_SHEET_CSV_URL || CONFIG.GOOGLE_SHEET_CSV_URL.trim() === "") {
+        allEvents = [];
+        applyFilters();
+        return;
+      }
+
+      Papa.parse(CONFIG.GOOGLE_SHEET_CSV_URL, {
+        download: true,
+        header: true,
+        skipEmptyLines: true,
+        complete: (results) => {
+          allEvents = (results.data || [])
+            .map((row, idx) => normalizeEventRow(row, idx))
+            .filter((ev) => ev !== null);
+
+          const urlParams = new URLSearchParams(window.location.search);
+          const sharedEventId = urlParams.get("event");
+          if (sharedEventId) {
+            const matched = allEvents.find((e) => e.id.toLowerCase() === sharedEventId.toLowerCase());
+            if (matched) {
+              selectedCity = "All";
+              document.getElementById("cityFilter").value = "All";
+              applyFilters();
+              openEventDetailModal(matched.id);
+              return;
+            }
+          }
+
+          applyFilters();
+        },
+        error: () => {
+          showToast("Could not load events feed. Please refresh.");
+          allEvents = [];
+          applyFilters();
+        }
+      });
+    }
+
+    function normalizeEventRow(row, idx) {
+      const title = (row.title || row.Title || "").trim();
+      if (!title) return null;
+
+      const lat = parseFloat(row.lat || row.Lat || row.latitude);
+      const lng = parseFloat(row.lng || row.Lng || row.longitude);
+      const featuredRaw = String(row.featured || row.Featured || "").trim().toLowerCase();
+
+      const rawCat = (row.category || row.Category || "Workshops").trim();
+      const rawSub = (row.subcategory || row.Subcategory || "").trim();
+      const mapped = resolveParentAndSubcategory(rawCat, rawSub);
+
+      return {
+        id: (row.id || row.ID || `EV-${idx + 1}`).toString().trim(),
+        title,
+        parentCategory: mapped.parent,
+        subcategory: mapped.sub,
+        city: (row.city || row.City || "Pune").trim(),
+        neighborhood: (row.neighborhood || row.Neighborhood || "").trim(),
+        venue: (row.venue || row.Venue || "").trim(),
+        lat: isNaN(lat) ? null : lat,
+        lng: isNaN(lng) ? null : lng,
+        date: (row.date || row.Date || "").trim(),
+        time: (row.time || row.Time || "").trim(),
+        price: (row.price || row.Price || "Free").trim(),
+        organizer: (row.organizer || row.Organizer || "Local Organizer").trim(),
+        image_url: (row.image_url || row.Image || "").trim(),
+        description: (row.description || row.Description || "").trim(),
+        featured: featuredRaw === "yes" || featuredRaw === "true" || featuredRaw === "1"
+      };
+    }
+
+    function resolveParentAndSubcategory(rawCat, rawSub) {
+      const combined = `${rawCat} ${rawSub}`.toLowerCase();
+
+      // Direct match to a Parent Category if subcategory is provided
+      const directParent = CATEGORY_TREE.find((c) => c.id.toLowerCase() === rawCat.toLowerCase() && c.id !== "All");
+      if (directParent) {
+        return {
+          parent: directParent.id,
+          sub: rawSub || directParent.subcategories[0] || directParent.id
+        };
+      }
+
+      // Backward-compatible keyword mapping for single-column category sheets
+      if (combined.includes("marathon")) return { parent: "Fitness", sub: "Marathon" };
+      if (combined.includes("run")) return { parent: "Fitness", sub: "Running" };
+      if (combined.includes("cycl")) return { parent: "Fitness", sub: "Cycling" };
+      if (combined.includes("yoga")) return { parent: "Fitness", sub: "Yoga" };
+      if (combined.includes("fitness") || combined.includes("gym") || combined.includes("crossfit")) return { parent: "Fitness", sub: "Fitness" };
+
+      if (combined.includes("trek") || combined.includes("hike")) return { parent: "Outdoors & Treks", sub: "Trekking" };
+      if (combined.includes("camp")) return { parent: "Outdoors & Treks", sub: "Camping" };
+      if (combined.includes("trail") || combined.includes("heritage")) return { parent: "Outdoors & Treks", sub: "Heritage Walks" };
+
+      if (combined.includes("esport") || combined.includes("gaming") || combined.includes("valorant") || combined.includes("bgmi")) return { parent: "eSport", sub: rawSub || "Console & PC LAN" };
+
+      if (combined.includes("cricket")) return { parent: "Sports", sub: "Cricket" };
+      if (combined.includes("football")) return { parent: "Sports", sub: "Football" };
+      if (combined.includes("badminton")) return { parent: "Sports", sub: "Badminton" };
+      if (combined.includes("pickleball")) return { parent: "Sports", sub: "Pickleball" };
+      if (combined.includes("sport")) return { parent: "Sports", sub: "All Outdoor Sports" };
+
+      if (combined.includes("workshop") || combined.includes("class") || combined.includes("coding") || combined.includes("photo")) return { parent: "Workshops", sub: rawSub || "Art & Craft" };
+
+      if (combined.includes("music") || combined.includes("nightlife") || combined.includes("dj")) return { parent: "Cultural Event", sub: "Music & Nightlife" };
+      if (combined.includes("comedy") || combined.includes("mic")) return { parent: "Cultural Event", sub: "Comedy & Open Mic" };
+      if (combined.includes("food") || combined.includes("market") || combined.includes("pop")) return { parent: "Cultural Event", sub: "Food & Markets" };
+
+      return { parent: "Cultural Event", sub: rawSub || "Cultural Festivals" };
+    }
+
+    /* ==========================================================================
+       FILTERING, SORTING & RENDERING
+       ========================================================================== */
+    function applyFilters() {
+      const todayStr = getLocalISODate(0);
+      const tomorrowStr = getLocalISODate(1);
+
+      filteredEvents = allEvents.filter((ev) => {
+        if (selectedDateFilter === "saved") {
+          return savedEventIds.includes(ev.id);
+        }
+
+        if (selectedCity !== "All" && ev.city.toLowerCase() !== selectedCity.toLowerCase()) {
+          return false;
+        }
+        if (selectedParentCategory !== "All" && ev.parentCategory !== selectedParentCategory) {
+          return false;
+        }
+        if (selectedParentCategory !== "All" && selectedSubcategory !== "All" && ev.subcategory.toLowerCase() !== selectedSubcategory.toLowerCase()) {
+          return false;
+        }
+        if (ev.date) {
+          if (selectedDateFilter === "today" && ev.date !== todayStr) return false;
+          if (selectedDateFilter === "tomorrow" && ev.date !== tomorrowStr) return false;
+          if (selectedDateFilter === "weekend" && !isThisWeekend(ev.date)) return false;
+          if (selectedDateFilter === "past" && ev.date >= todayStr) return false;
+          if (selectedDateFilter === "upcoming" && ev.date < todayStr) return false;
+        }
+        if (searchQuery.trim() !== "") {
+          const q = searchQuery.toLowerCase();
+          const haystack = `${ev.title} ${ev.parentCategory} ${ev.subcategory} ${ev.city} ${ev.neighborhood} ${ev.venue} ${ev.organizer} ${ev.description}`.toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      });
+
+      filteredEvents.sort((a, b) => {
+        if (a.featured !== b.featured) return a.featured ? -1 : 1;
+        return (a.date || "9999-12-31").localeCompare(b.date || "9999-12-31");
+      });
+
+      const hasActiveFilter = selectedParentCategory !== "All" || searchQuery.trim() !== "" || selectedDateFilter !== "upcoming";
+      document.getElementById("resetFiltersBtn").classList.toggle("visible", hasActiveFilter);
+
+      renderEventList();
+      renderMapPins();
+    }
+
+    function renderEventList() {
+      const listEl = document.getElementById("eventsList");
+      const countEl = document.getElementById("resultsCountText");
+      const cityLabel = selectedDateFilter === "saved" ? "Saved List" : (selectedCity === "All" ? "Pune, Mumbai & Satara" : selectedCity);
+
+      countEl.innerHTML = `Showing <strong>${filteredEvents.length}</strong> event${filteredEvents.length === 1 ? "" : "s"} in ${escapeHtml(cityLabel)}`;
+
+      if (filteredEvents.length === 0) {
+        listEl.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+            </div>
+            <h3>${selectedDateFilter === "saved" ? "No Saved Events Yet" : "No Matching Events Found"}</h3>
+            <p>
+              ${
+                selectedDateFilter === "saved"
+                  ? "Tap the heart icon on any event card to bookmark it for your weekend plans."
+                  : `There are currently no events matching your selected filters in <strong>${escapeHtml(cityLabel)}</strong>. Try switching categories or listing a new event.`
+              }
+            </p>
+            <div class="empty-state-actions">
+              <button type="button" class="btn-primary" onclick="openOrganizerModal()">+ List Your Event</button>
+              <button type="button" class="btn-secondary" onclick="resetAllFilters()">Show All Events</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filteredEvents
+        .map((ev) => {
+          const color = PARENT_COLORS[ev.parentCategory] || "#FF5A4E";
+          const isFree = ev.price.toLowerCase() === "free" || ev.price === "0";
+          const thumbSrc = ev.image_url || buildFallbackThumb(ev.subcategory || ev.parentCategory, color);
+          const isSaved = savedEventIds.includes(ev.id);
+
+          return `
+            <article class="event-card ${ev.featured ? "featured-card" : ""} ${activeEventId === ev.id ? "highlighted" : ""}" data-id="${escapeHtml(ev.id)}" onclick="handleCardClick('${escapeHtml(ev.id)}')">
+              <div class="card-top">
+                <img class="card-thumb" src="${escapeHtml(thumbSrc)}" alt="${escapeHtml(ev.title)}" loading="lazy" onerror="this.src='${buildFallbackThumb(ev.subcategory || ev.parentCategory, color)}'" />
+                <div class="card-body">
+                  <div class="card-badges">
+                    <div class="badge-group-left">
+                      <span class="badge-cat" style="background:${color}">${escapeHtml(ev.parentCategory)}</span>
+                      ${ev.subcategory && ev.subcategory !== ev.parentCategory ? `<span class="badge-subcat">${escapeHtml(ev.subcategory)}</span>` : ""}
+                      ${ev.featured ? `<span class="badge-featured">★ Featured</span>` : ""}
+                    </div>
+                    <span class="badge-price ${isFree ? "free" : ""}">${escapeHtml(ev.price)}</span>
+                  </div>
+                  <h3 class="card-title">${escapeHtml(ev.title)}</h3>
+                  <div class="card-meta">
+                    <div class="card-meta-row">
+                      <span>📅</span>
+                      <span>${formatDisplayDate(ev.date)}${ev.time ? " • " + escapeHtml(ev.time) : ""}</span>
+                    </div>
+                    <div class="card-meta-row">
+                      <span>📍</span>
+                      <span>${escapeHtml(ev.venue || ev.neighborhood || ev.city)}${ev.neighborhood && ev.venue ? ", " + escapeHtml(ev.neighborhood) : ""}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="card-footer">
+                <span class="card-organizer">By ${escapeHtml(ev.organizer)}</span>
+                <div class="card-actions" onclick="event.stopPropagation()">
+                  <button type="button" class="btn-bookmark ${isSaved ? "saved" : ""}" title="${isSaved ? "Remove from Saved" : "Save Event"}" onclick="toggleSaveEvent('${escapeHtml(ev.id)}')">
+                    ${isSaved ? "♥" : "♡"}
+                  </button>
+                  <button type="button" class="btn-card-action" onclick="openEventDetailModal('${escapeHtml(ev.id)}')">Details</button>
+                  <button type="button" class="btn-card-register" onclick="openAttendeeModal('${escapeHtml(ev.id)}')">Register</button>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    function renderMapPins() {
+      markersLayer.clearLayers();
+      Object.keys(markersById).forEach((k) => delete markersById[k]);
+
+      const bounds = [];
+
+      filteredEvents.forEach((ev) => {
+        if (ev.lat === null || ev.lng === null) return;
+        const color = PARENT_COLORS[ev.parentCategory] || "#FF5A4E";
+
+        const icon = L.divIcon({
+          className: "",
+          html: `<div class="custom-pin ${ev.featured ? "featured-pin" : ""}" style="background:${color}"><div class="custom-pin-inner"></div></div>`,
+          iconSize: [30, 30],
+          iconAnchor: [15, 30],
+          popupAnchor: [0, -30]
+        });
+
+        const marker = L.marker([ev.lat, ev.lng], { icon });
+        const popupHtml = `
+          <div class="popup-card">
+            <span class="popup-cat" style="background:${color}">${escapeHtml(ev.parentCategory)} • ${escapeHtml(ev.subcategory)}</span>
+            <div class="popup-title">${escapeHtml(ev.title)}</div>
+            <div class="popup-meta">
+              📅 ${formatDisplayDate(ev.date)} ${ev.time ? "• " + escapeHtml(ev.time) : ""}<br/>
+              📍 ${escapeHtml(ev.venue || ev.neighborhood || ev.city)}<br/>
+              🎟️ ${escapeHtml(ev.price)}
+            </div>
+            <div class="popup-actions">
+              <button type="button" class="btn-card-action" onclick="openEventDetailModal('${escapeHtml(ev.id)}')">Details</button>
+              <button type="button" class="btn-card-register" onclick="openAttendeeModal('${escapeHtml(ev.id)}')">Register</button>
+            </div>
+          </div>
+        `;
+
+        marker.bindPopup(popupHtml);
+        marker.on("click", () => highlightEventCard(ev.id));
+
+        marker.addTo(markersLayer);
+        markersById[ev.id] = marker;
+        bounds.push([ev.lat, ev.lng]);
+      });
+
+      if (bounds.length > 0) {
+        map.fitBounds(bounds, { padding: [45, 45], maxZoom: 14 });
+      } else {
+        const cityCfg = CONFIG.CITIES[selectedCity] || CONFIG.CITIES.Pune;
+        map.setView([cityCfg.lat, cityCfg.lng], cityCfg.zoom);
+      }
+    }
+
+    function handleCardClick(eventId) {
+      highlightEventCard(eventId);
+      const ev = allEvents.find((item) => item.id === eventId);
+      if (ev && ev.lat !== null && ev.lng !== null && markersById[eventId]) {
+        if (window.innerWidth <= 860) {
+          setMobileView("map");
+        }
+        map.setView([ev.lat, ev.lng], 15, { animate: true });
+        markersById[eventId].openPopup();
+      } else {
+        openEventDetailModal(eventId);
+      }
+    }
+
+    function highlightEventCard(eventId) {
+      activeEventId = eventId;
+      document.querySelectorAll(".event-card").forEach((card) => {
+        card.classList.toggle("highlighted", card.dataset.id === eventId);
+      });
+    }
+
+    function toggleSaveEvent(eventId) {
+      if (savedEventIds.includes(eventId)) {
+        savedEventIds = savedEventIds.filter((id) => id !== eventId);
+        showToast("Removed from saved events.");
+      } else {
+        savedEventIds.push(eventId);
+        showToast("Event saved to your list!");
+      }
+      localStorage.setItem("ej_saved_events", JSON.stringify(savedEventIds));
+      updateSavedBadge();
+      applyFilters();
+    }
+
+    function updateSavedBadge() {
+      const el = document.getElementById("savedCountBadge");
+      if (el) el.textContent = savedEventIds.length;
+    }
+
+    function resetAllFilters() {
+      selectedParentCategory = "All";
+      selectedSubcategory = "All";
+      selectedDateFilter = "upcoming";
+      searchQuery = "";
+      document.getElementById("searchInput").value = "";
+      document.getElementById("clearSearchBtn").classList.remove("visible");
+      document.querySelectorAll(".date-tab").forEach((t) => t.classList.toggle("active", t.dataset.date === "upcoming"));
+      buildCategoryFilterBar();
+      applyFilters();
+    }
+
+    /* ==========================================================================
+       MODAL 1: EVENT DETAILS
+       ========================================================================== */
+    function openEventDetailModal(eventId) {
+      const ev = allEvents.find((item) => item.id === eventId);
+      if (!ev) return;
+
+      const color = PARENT_COLORS[ev.parentCategory] || "#FF5A4E";
+      const thumbSrc = ev.image_url || buildFallbackThumb(ev.subcategory || ev.parentCategory, color);
+      const mapsUrl =
+        ev.lat !== null && ev.lng !== null
+          ? `https://www.google.com/maps/search/?api=1&query=${ev.lat},${ev.lng}`
+          : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${ev.venue} ${ev.neighborhood} ${ev.city}`)}`;
+
+      const gcalUrl = buildGoogleCalendarUrl(ev);
+
+      document.getElementById("detailModalTitle").textContent = ev.title;
+      document.getElementById("detailModalBody").innerHTML = `
+        <img class="detail-banner" src="${escapeHtml(thumbSrc)}" alt="${escapeHtml(ev.title)}" onerror="this.src='${buildFallbackThumb(ev.subcategory || ev.parentCategory, color)}'" />
+        <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+          <span class="badge-cat" style="background:${color}">${escapeHtml(ev.parentCategory)}</span>
+          ${ev.subcategory ? `<span class="badge-subcat">${escapeHtml(ev.subcategory)}</span>` : ""}
+          ${ev.featured ? `<span class="badge-featured">★ Featured Event</span>` : ""}
+          <span class="badge-price">${escapeHtml(ev.price)}</span>
+        </div>
+        <div class="detail-grid">
+          <div class="detail-item">
+            <span>Date &amp; Time</span>
+            <strong>${formatDisplayDate(ev.date)}${ev.time ? " • " + escapeHtml(ev.time) : ""}</strong>
+          </div>
+          <div class="detail-item">
+            <span>City &amp; Area</span>
+            <strong>${escapeHtml(ev.city)}${ev.neighborhood ? " (" + escapeHtml(ev.neighborhood) + ")" : ""}</strong>
+          </div>
+          <div class="detail-item">
+            <span>Venue</span>
+            <strong>${escapeHtml(ev.venue || "TBA")}</strong>
+          </div>
+          <div class="detail-item">
+            <span>Organizer</span>
+            <strong>${escapeHtml(ev.organizer)}</strong>
+          </div>
+        </div>
+        <p class="detail-desc">${escapeHtml(ev.description || "Join us for this local event! Register below to reserve your spot.")}</p>
+        <div class="detail-actions">
+          <button type="button" class="btn-primary" onclick="closeModal('eventDetailModal'); openAttendeeModal('${escapeHtml(ev.id)}')">
+            🎟️ Register / Book Spot
+          </button>
+          <a href="${gcalUrl}" target="_blank" rel="noopener noreferrer" class="btn-secondary">
+            📅 Add to Calendar
+          </a>
+          <a href="${mapsUrl}" target="_blank" rel="noopener noreferrer" class="btn-secondary">
+            🗺️ Google Maps
+          </a>
+          <button type="button" class="btn-secondary" onclick="shareEvent('${escapeHtml(ev.id)}')">
+            🔗 Share Link
+          </button>
+        </div>
+      `;
+
+      openModal("eventDetailModal");
+    }
+
+    function buildGoogleCalendarUrl(ev) {
+      const cleanDate = (ev.date || "").replace(/-/g, "");
+      if (!/^\d{8}$/.test(cleanDate)) {
+        return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(ev.title)}`;
+      }
+      const datesParam = `${cleanDate}/${cleanDate}`;
+      const locationStr = [ev.venue, ev.neighborhood, ev.city].filter(Boolean).join(", ");
+      const detailsStr = `${ev.description || ""}\n\nDiscovered via Event Junction`;
+      return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(ev.title)}&dates=${datesParam}&location=${encodeURIComponent(locationStr)}&details=${encodeURIComponent(detailsStr)}`;
+    }
+
+    /* ==========================================================================
+       MODAL 2: ATTENDEE REGISTRATION
+       ========================================================================== */
+    function openAttendeeModal(eventId) {
+      const ev = allEvents.find((item) => item.id === eventId);
+      if (!ev) return;
+
+      const numericPrice = extractNumericPrice(ev.price);
+      const showUpiBox = numericPrice > 0 && CONFIG.MERCHANT_UPI_ID && CONFIG.MERCHANT_UPI_ID.trim() !== "";
+
+      document.getElementById("attendeeModalBody").innerHTML = `
+        <div class="summary-banner">
+          <strong>${escapeHtml(ev.title)}</strong>
+          <span>📅 ${formatDisplayDate(ev.date)} ${ev.time ? "• " + escapeHtml(ev.time) : ""} • 📍 ${escapeHtml(ev.venue || ev.city)}</span>
+        </div>
+
+        <form id="attendeeRegistrationForm">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="attFullName">Full Name *</label>
+              <input type="text" id="attFullName" required placeholder="e.g., Aarav Kulkarni" />
+            </div>
+            <div class="form-group">
+              <label for="attPhone">Phone / WhatsApp Number *</label>
+              <input type="tel" id="attPhone" required placeholder="e.g., +91 98765 43210" />
+            </div>
+            <div class="form-group">
+              <label for="attEmail">Email Address *</label>
+              <input type="email" id="attEmail" required placeholder="e.g., aarav@example.com" />
+            </div>
+            <div class="form-group">
+              <label for="attTickets">Number of Tickets / Spots *</label>
+              <select id="attTickets">
+                <option value="1">1 Ticket</option>
+                <option value="2">2 Tickets</option>
+                <option value="3">3 Tickets</option>
+                <option value="4">4 Tickets</option>
+                <option value="5">5 Tickets</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Estimated Total</label>
+              <input type="text" id="attEstimatedTotal" readonly value="${numericPrice === 0 ? "Free (₹0)" : "₹" + numericPrice}" />
+            </div>
+            <div class="form-group full">
+              <label for="attNotes">Emergency Contact / T-Shirt Size / Notes (Optional)</label>
+              <input type="text" id="attNotes" placeholder="Helpful for Marathons, Cycling rides, Sports & Treks" />
+            </div>
+          </div>
+
+          ${
+            showUpiBox
+              ? `
+            <div class="upi-payment-box" id="upiPaymentSection">
+              <strong style="font-size:0.88rem; color:var(--text-main);">Scan &amp; Pay via GPay / PhonePe / Paytm</strong>
+              <img id="upiQrImage" class="upi-qr-img" src="${buildUpiQrUrl(numericPrice, ev.title)}" alt="UPI QR Code" />
+              <a id="upiDeepLinkBtn" href="${buildUpiIntentUri(numericPrice, ev.title)}" class="btn-secondary" style="font-size:0.78rem;">
+                📲 Open UPI App on Mobile
+              </a>
+              <div class="form-group full" style="width:100%; text-align:left; margin-top:4px;">
+                <label for="attUpiUtr">12-Digit UPI Transaction / UTR ID *</label>
+                <input type="text" id="attUpiUtr" required placeholder="e.g., 432198765432" />
+              </div>
+            </div>
+          `
+              : ""
+          }
+
+          <div style="margin-top: 18px; display: flex; justify-content: flex-end; gap: 10px;">
+            <button type="button" class="btn-secondary" data-close-modal="attendeeModal">Cancel</button>
+            <button type="submit" class="btn-primary" id="attSubmitBtn">Confirm Registration</button>
+          </div>
+        </form>
+      `;
+
+      const ticketsSelect = document.getElementById("attTickets");
+      const totalInput = document.getElementById("attEstimatedTotal");
+      ticketsSelect.addEventListener("change", () => {
+        const qty = parseInt(ticketsSelect.value, 10) || 1;
+        const totalAmount = numericPrice * qty;
+        totalInput.value = numericPrice === 0 ? "Free (₹0)" : `₹${totalAmount}`;
+        if (showUpiBox) {
+          document.getElementById("upiQrImage").src = buildUpiQrUrl(totalAmount, ev.title);
+          document.getElementById("upiDeepLinkBtn").href = buildUpiIntentUri(totalAmount, ev.title);
+        }
+      });
+
+      document.getElementById("attendeeRegistrationForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        await handleAttendeeSubmit(ev, numericPrice, showUpiBox);
+      });
+
+      openModal("attendeeModal");
+    }
+
+    function buildUpiIntentUri(amount, eventTitle) {
+      const pa = encodeURIComponent(CONFIG.MERCHANT_UPI_ID.trim());
+      const pn = encodeURIComponent(CONFIG.MERCHANT_NAME || "Event Junction");
+      const tn = encodeURIComponent(`Ticket: ${eventTitle.slice(0, 35)}`);
+      return `upi://pay?pa=${pa}&pn=${pn}&am=${amount}&cu=INR&tn=${tn}`;
+    }
+
+    function buildUpiQrUrl(amount, eventTitle) {
+      const uri = buildUpiIntentUri(amount, eventTitle);
+      return `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(uri)}`;
+    }
+
+    async function handleAttendeeSubmit(ev, numericPrice, showUpiBox) {
+      const submitBtn = document.getElementById("attSubmitBtn");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Saving...";
+
+      const bookingRef = "EJ-" + Math.floor(100000 + Math.random() * 900000);
+      const utrVal = showUpiBox ? document.getElementById("attUpiUtr").value.trim() : "";
+      const paymentStatus = numericPrice === 0 ? "Free" : (showUpiBox ? "UPI Submitted (Verify UTR)" : "Pay at Venue / Organizer");
+
+      const payload = {
+        api_token: CONFIG.API_TOKEN,
+        booking_ref: bookingRef,
+        event_id: ev.id,
+        event_title: ev.title,
+        event_date: ev.date,
+        event_city: ev.city,
+        full_name: document.getElementById("attFullName").value.trim(),
+        phone: document.getElementById("attPhone").value.trim(),
+        email: document.getElementById("attEmail").value.trim(),
+        tickets: document.getElementById("attTickets").value,
+        estimated_total: document.getElementById("attEstimatedTotal").value,
+        emergency_notes: document.getElementById("attNotes").value.trim(),
+        payment_status: paymentStatus,
+        upi_utr_number: utrVal
+      };
+
+      await submitUrlEncodedToBackend(CONFIG.GOOGLE_APPS_SCRIPT_URL, payload);
+
+      const waMessage = encodeURIComponent(
+        `Hi! I just registered via Event Junction.\nBooking Ref: ${bookingRef}\nEvent: ${ev.title} (${ev.city})\nDate: ${ev.date}\nName: ${payload.full_name}\nTickets: ${payload.tickets}`
+      );
+
+      document.getElementById("attendeeModalBody").innerHTML = `
+        <div class="confirmation-box">
+          <div class="check-circle">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <h3 style="font-size:1.15rem; margin-bottom:4px; color:var(--text-main);">Registration Confirmed!</h3>
+          <p style="font-size:0.86rem; color:var(--text-secondary);">
+            Your spot for <strong>${escapeHtml(ev.title)}</strong> is locked in. A confirmation has been sent to <strong>${escapeHtml(payload.email)}</strong>.
+          </p>
+          <div class="booking-ref-badge">${bookingRef}</div>
+          <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-top:8px;">
+            ${
+              CONFIG.ORGANIZER_WHATSAPP_NUMBER
+                ? `<a href="https://wa.me/${CONFIG.ORGANIZER_WHATSAPP_NUMBER}?text=${waMessage}" target="_blank" rel="noopener noreferrer" class="btn-primary">Send WhatsApp Pass</a>`
+                : `<button type="button" class="btn-primary" id="sendWaConfirmBtn">Share Pass via WhatsApp</button>`
+            }
+            <button type="button" class="btn-secondary" data-close-modal="attendeeModal">Done</button>
+          </div>
+        </div>
+      `;
+
+      const shareWaBtn = document.getElementById("sendWaConfirmBtn");
+      if (shareWaBtn) {
+        shareWaBtn.addEventListener("click", () => {
+          window.open(`https://wa.me/?text=${waMessage}`, "_blank", "noopener,noreferrer");
+        });
+      }
+    }
+
+    /* ==========================================================================
+       MODAL 3: ORGANIZER EVENT SUBMISSION (CASCADING PARENT -> SUBCATEGORY)
+       ========================================================================== */
+    function openOrganizerModal() {
+      const selectableParents = CATEGORY_TREE.filter((c) => c.id !== "All");
+      const parentOptionsHtml = selectableParents
+        .map((c) => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.label)}</option>`)
+        .join("");
+
+      document.getElementById("organizerModalBody").innerHTML = `
+        <p style="font-size:0.84rem; color:var(--text-secondary); margin-bottom:14px;">
+          Submit your event across <strong>Pune, Mumbai, or Satara</strong>. Once verified, it goes live on the interactive map and feed.
+        </p>
+        <form id="organizerSubmissionForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="orgName">Organizer / Club Name *</label>
+              <input type="text" id="orgName" required placeholder="e.g., Sahyadri Trail Runners" />
+            </div>
+            <div class="form-group">
+              <label for="orgContact">Contact Person *</label>
+              <input type="text" id="orgContact" required placeholder="e.g., Rohan Deshmukh" />
+            </div>
+            <div class="form-group">
+              <label for="orgPhone">Phone / WhatsApp *</label>
+              <input type="tel" id="orgPhone" required placeholder="+91 98765 43210" />
+            </div>
+            <div class="form-group">
+              <label for="orgEmail">Email Address *</label>
+              <input type="email" id="orgEmail" required placeholder="organizer@example.com" />
+            </div>
+
+            <div class="form-group full">
+              <label for="orgEventTitle">Event Title *</label>
+              <input type="text" id="orgEventTitle" required placeholder="e.g., Pune Half Marathon 2026" />
+            </div>
+
+            <div class="form-group">
+              <label for="orgParentCategory">Category *</label>
+              <select id="orgParentCategory" required>${parentOptionsHtml}</select>
+            </div>
+
+            <div class="form-group">
+              <label for="orgSubcategory">Subcategory *</label>
+              <select id="orgSubcategory" required></select>
+            </div>
+
+            <div class="form-group">
+              <label for="orgCity">City *</label>
+              <select id="orgCity" required>
+                <option value="Pune">Pune</option>
+                <option value="Mumbai">Mumbai</option>
+                <option value="Satara">Satara</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="orgNeighborhood">Neighborhood / Area *</label>
+              <input type="text" id="orgNeighborhood" required placeholder="e.g., Baner, Bandra West, Kaas" />
+            </div>
+
+            <div class="form-group full">
+              <label for="orgVenue">Venue Name *</label>
+              <input type="text" id="orgVenue" required placeholder="e.g., Balewadi Stadium" />
+            </div>
+
+            <div class="form-group full">
+              <label for="orgMapLink">Google Maps Link (Auto-extracts map coordinates)</label>
+              <input type="url" id="orgMapLink" placeholder="Paste Google Maps URL here..." />
+            </div>
+
+            <div class="form-group full">
+              <label for="orgImageUrl">Event Poster / Banner Image URL (Optional)</label>
+              <input type="url" id="orgImageUrl" placeholder="https://... (direct link to event poster JPG/PNG)" />
+            </div>
+
+            <div class="form-group">
+              <label for="orgDate">Event Date *</label>
+              <input type="date" id="orgDate" required />
+            </div>
+
+            <div class="form-group">
+              <label for="orgTime">Start Time *</label>
+              <input type="time" id="orgTime" required />
+            </div>
+
+            <div class="form-group full">
+              <label for="orgPrice">Entry Fee / Ticket Price *</label>
+              <input type="text" id="orgPrice" required placeholder="e.g., Free, ₹499, ₹1200" />
+            </div>
+
+            <div class="form-group full">
+              <label for="orgDesc">Event Description *</label>
+              <textarea id="orgDesc" rows="3" required placeholder="Share route distance, reporting time, inclusions, or highlights..."></textarea>
+            </div>
+          </div>
+
+          <div style="margin-top: 18px; display: flex; justify-content: flex-end; gap: 10px;">
+            <button type="button" class="btn-secondary" data-close-modal="organizerModal">Cancel</button>
+            <button type="submit" class="btn-primary" id="orgSubmitBtn">Submit Event for Review</button>
+          </div>
+        </form>
+      `;
+
+      const parentSelect = document.getElementById("orgParentCategory");
+      const subSelect = document.getElementById("orgSubcategory");
+
+      const populateSubDropdown = () => {
+        const chosen = CATEGORY_TREE.find((c) => c.id === parentSelect.value);
+        const subs = chosen && chosen.subcategories.length > 0 ? chosen.subcategories : [parentSelect.value];
+        subSelect.innerHTML = subs.map((s) => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("");
+      };
+
+      populateSubDropdown();
+      parentSelect.addEventListener("change", populateSubDropdown);
+
+      document.getElementById("organizerSubmissionForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        await handleOrganizerSubmit();
+      });
+
+      openModal("organizerModal");
+    }
+
+    async function handleOrganizerSubmit() {
+      const submitBtn = document.getElementById("orgSubmitBtn");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Submitting...";
+
+      const mapLink = document.getElementById("orgMapLink").value.trim();
+      const coords = extractCoordsFromGoogleMapsUrl(mapLink);
+
+      const payload = {
+        api_token: CONFIG.API_TOKEN,
+        organizer_name: document.getElementById("orgName").value.trim(),
+        contact_person: document.getElementById("orgContact").value.trim(),
+        phone: document.getElementById("orgPhone").value.trim(),
+        email: document.getElementById("orgEmail").value.trim(),
+        event_title: document.getElementById("orgEventTitle").value.trim(),
+        category: document.getElementById("orgParentCategory").value,
+        subcategory: document.getElementById("orgSubcategory").value,
+        city: document.getElementById("orgCity").value,
+        neighborhood: document.getElementById("orgNeighborhood").value.trim(),
+        venue: document.getElementById("orgVenue").value.trim(),
+        google_maps_link: mapLink,
+        image_url: document.getElementById("orgImageUrl").value.trim(),
+        extracted_lat: coords ? coords.lat : "",
+        extracted_lng: coords ? coords.lng : "",
+        date: document.getElementById("orgDate").value,
+        start_time: document.getElementById("orgTime").value,
+        entry_fee: document.getElementById("orgPrice").value.trim(),
+        description: document.getElementById("orgDesc").value.trim()
+      };
+
+      await submitUrlEncodedToBackend(CONFIG.GOOGLE_APPS_SCRIPT_URL, payload);
+
+      document.getElementById("organizerModalBody").innerHTML = `
+        <div class="confirmation-box">
+          <div class="check-circle">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <h3 style="font-size:1.15rem; margin-bottom:6px; color:var(--text-main);">Event Submitted!</h3>
+          <p style="font-size:0.86rem; color:var(--text-secondary); line-height:1.5; margin-bottom:16px;">
+            Thank you, <strong>${escapeHtml(payload.organizer_name)}</strong>! Your event <strong>"${escapeHtml(payload.event_title)}"</strong> (${escapeHtml(payload.category)} &rarr; ${escapeHtml(payload.subcategory)}) in ${escapeHtml(payload.city)} has been sent for verification.
+          </p>
+          <button type="button" class="btn-primary" data-close-modal="organizerModal">Back to Events</button>
+        </div>
+      `;
+    }
+
+    async function submitUrlEncodedToBackend(url, dataObj) {
+      if (!url || !url.trim()) return;
+      try {
+        const body = new URLSearchParams();
+        Object.entries(dataObj).forEach(([k, v]) => body.append(k, v ?? ""));
+        await fetch(url.trim(), {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+          body: body.toString()
+        });
+      } catch (err) {
+        console.warn("Backend submission notice:", err);
+      }
+    }
+
+    /* ==========================================================================
+       UI EVENT LISTENERS & HELPERS
+       ========================================================================== */
+    function bindEvents() {
+      document.getElementById("themeToggleBtn").addEventListener("click", () => {
+        const current = document.documentElement.getAttribute("data-theme") || "dark";
+        const next = current === "dark" ? "light" : "dark";
+        applyTheme(next);
+        showToast(next === "light" ? "Switched to Light Mode" : "Switched to Dark Mode");
+      });
+
+      document.getElementById("cityFilter").addEventListener("change", (e) => {
+        selectedCity = e.target.value;
+        applyFilters();
+      });
+
+      const searchInput = document.getElementById("searchInput");
+      const clearBtn = document.getElementById("clearSearchBtn");
+      searchInput.addEventListener("input", (e) => {
+        searchQuery = e.target.value;
+        clearBtn.classList.toggle("visible", searchQuery.length > 0);
+        applyFilters();
+      });
+      clearBtn.addEventListener("click", () => {
+        searchQuery = "";
+        searchInput.value = "";
+        clearBtn.classList.remove("visible");
+        applyFilters();
+      });
+
+      document.querySelectorAll(".date-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          selectedDateFilter = tab.dataset.date;
+          document.querySelectorAll(".date-tab").forEach((t) => t.classList.remove("active"));
+          tab.classList.add("active");
+          applyFilters();
+        });
+      });
+
+      document.getElementById("resetFiltersBtn").addEventListener("click", resetAllFilters);
+      document.getElementById("openOrganizerBtn").addEventListener("click", openOrganizerModal);
+
+      document.getElementById("nearMeBtn").addEventListener("click", () => {
+        if (!navigator.geolocation) {
+          showToast("Geolocation is not supported by your browser.");
+          return;
+        }
+        showToast("Locating you...");
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const { latitude, longitude } = pos.coords;
+            if (userLocationMarker) map.removeLayer(userLocationMarker);
+            userLocationMarker = L.circleMarker([latitude, longitude], {
+              radius: 8,
+              fillColor: "#FF5A4E",
+              color: "#FFFFFF",
+              weight: 2.5,
+              fillOpacity: 1
+            })
+              .addTo(map)
+              .bindPopup("You are here")
+              .openPopup();
+            map.setView([latitude, longitude], 14);
+          },
+          () => showToast("Unable to access your location.")
+        );
+      });
+
+      document.getElementById("mobileListBtn").addEventListener("click", () => setMobileView("list"));
+      document.getElementById("mobileMapBtn").addEventListener("click", () => setMobileView("map"));
+
+      document.addEventListener("click", (e) => {
+        const closeTarget = e.target.getAttribute("data-close-modal");
+        if (closeTarget) closeModal(closeTarget);
+        if (e.target.classList.contains("modal-backdrop")) {
+          e.target.classList.remove("open");
+        }
+      });
+    }
+
+    function setMobileView(view) {
+      const rightPanel = document.getElementById("rightPanel");
+      const listBtn = document.getElementById("mobileListBtn");
+      const mapBtn = document.getElementById("mobileMapBtn");
+
+      if (view === "map") {
+        rightPanel.classList.add("mobile-active");
+        mapBtn.classList.add("active");
+        listBtn.classList.remove("active");
+        setTimeout(() => {
+          if (map) map.invalidateSize(true);
+        }, 120);
+      } else {
+        rightPanel.classList.remove("mobile-active");
+        listBtn.classList.add("active");
+        mapBtn.classList.remove("active");
+      }
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function shareEvent(eventId) {
+      const ev = allEvents.find((item) => item.id === eventId);
+      if (!ev) return;
+      const baseUrl = window.location.origin + window.location.pathname;
+      const deepLink = `${baseUrl}?event=${encodeURIComponent(ev.id)}`;
+      const text = `${ev.title} (${ev.city}) on ${formatDisplayDate(ev.date)} — via ${CONFIG.APP_NAME}`;
+      if (navigator.share) {
+        navigator.share({ title: ev.title, text, url: deepLink }).catch(() => {});
+      } else {
+        navigator.clipboard.writeText(`${text}\n${deepLink}`);
+        showToast("Direct event link copied to clipboard!");
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 3000);
+    }
+
+    function extractCoordsFromGoogleMapsUrl(url) {
+      if (!url) return null;
+      const atMatch = url.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);
+      if (atMatch) return { lat: atMatch[1], lng: atMatch[2] };
+      const qMatch = url.match(/[?&]q=(-?\d+\.\d+),(-?\d+\.\d+)/);
+      if (qMatch) return { lat: qMatch[1], lng: qMatch[2] };
+      return null;
+    }
+
+    function extractNumericPrice(priceStr) {
+      if (!priceStr) return 0;
+      if (priceStr.toLowerCase().includes("free")) return 0;
+      const digits = priceStr.replace(/[^\d.]/g, "");
+      const num = parseFloat(digits);
+      return isNaN(num) ? 0 : num;
+    }
+
+    function getLocalISODate(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function isThisWeekend(dateStr) {
+      const d = new Date(dateStr + "T00:00:00");
+      if (isNaN(d.getTime())) return false;
+      const now = new Date();
+      now.setHours(0, 0, 0, 0);
+      const diffDays = (d - now) / (1000 * 60 * 60 * 24);
+      const dayOfWeek = d.getDay();
+      return diffDays >= 0 && diffDays <= 7 && (dayOfWeek === 0 || dayOfWeek === 6);
+    }
+
+    function formatDisplayDate(dateStr) {
+      if (!dateStr) return "Date TBA";
+      const d = new Date(dateStr + "T00:00:00");
+      if (isNaN(d.getTime())) return dateStr;
+      return d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+    }
+
+    function buildFallbackThumb(label, color) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="100%" height="100%" fill="${color}"/><text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-weight="bold" font-size="15">${escapeHtml(label)}</text></svg>`;
+      return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+  </script>
+</body>
+</html>
